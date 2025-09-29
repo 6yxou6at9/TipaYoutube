@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <meta charset="UTF-8">
+    <title>{{video.video_name}}</title>
+</head>
+<body>
+<header>
+    <div class="upper_block">
+        <div class="logo">
+            <a href="{% url 'home' %}"><img src="{% static 'img/logo.png' %}" alt="Логотип"></a>
+        </div>
+        <div class="search_bar">
+            <form class="search-bar" action="/search" method="post">
+            {% csrf_token %}
+                <input class="search-input" type="text" name="query" placeholder="Поиск...">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+            {% if user.is_authenticated %}
+            <div class="text-end">
+              <a href="/logout"><button type="button" class="btn btn-primary me-2">Выйти</button></a>
+              <a href="{% url 'my_video' %}"><button type="button" class="btn btn-primary">Мои видео</button></a>
+            </div>
+            {% else %}
+            <div class="text-end">
+              <a href="/register"><button type="button" class="btn btn-warning me-2">Регистрация</button></a>
+              <a href="{% url 'login' %}"><button type="button" class="btn btn-primary">Войти</button></a>
+            </div>
+            {% endif %}
+    </div>
+</header>
+<div class="content">
+  <!-- левая колонка — категории -->
+  <div class="categories-block">
+    <h3>Категории</h3>
+    <div class="categories">
+      {% for c in categories %}
+        <a href="{% url 'category' c.id %}">{{ c }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- правая колонка — видео -->
+  <div class="videos-block">
+    <div class="video-page">
+      <h1 class="video-title">{{ video.video_name }}</h1>
+      <div class="video-meta">
+        Категория:
+        <a href="{% url 'category' video.video_category.id %}">{{ video.video_category.category_name }}</a> ·
+        Добавлено: {{ video.added_data }}
+      </div>
+
+      <div class="player-wrap">
+        <video
+          controls
+          preload="metadata"
+          {% if video.video_preview %} poster="{{ video.video_preview.url }}" {% endif %}
+        >
+          <!-- основной источник -->
+          <source src="{{ video.video_file.url }}" type="video/mp4">
+          <!-- запасной вариант на случай другого формата -->
+          <!-- <source src="{{ video.video_file.url }}" type="video/webm"> -->
+          Ваш браузер не поддерживает воспроизведение видео.
+          <a href="{{ video.video_file.url }}">Скачать файл</a>
+        </video>
+      </div>
+
+      <div class="video-actions">
+        <a class="btn" href="{{ video.video_file.url }}" download>Скачать</a>
+        <span class="tag">{{ video.video_category.category_name }}</span>
+      </div>
+
+      {% if video.video_des %}
+        <h3 style="margin-top:20px;">Описание</h3>
+        <div class="descr">{{ video.video_des }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

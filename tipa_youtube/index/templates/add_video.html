@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <meta charset="UTF-8">
+    <title>Добавление видео</title>
+</head>
+<body>
+<header>
+    <div class="upper_block">
+        <div class="logo">
+            <a href="{% url 'home' %}"><img src="{% static 'img/logo.png' %}" alt="Логотип"></a>
+        </div>
+        <div class="search_bar">
+            <form class="search-bar" action="/search" method="post">
+            {% csrf_token %}
+                <input class="search-input" type="text" name="query" placeholder="Поиск...">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+            {% if user.is_authenticated %}
+            <div class="text-end">
+              <a href="/logout"><button type="button" class="btn btn-primary me-2">Выйти</button></a>
+              <a href="{% url 'my_video' %}"><button type="button" class="btn btn-primary">Мои видео</button></a>
+            </div>
+            {% else %}
+            <div class="text-end">
+              <a href="/register"><button type="button" class="btn btn-warning me-2">Регистрация</button></a>
+              <a href="{% url 'login' %}"><button type="button" class="btn btn-primary">Войти</button></a>
+            </div>
+            {% endif %}
+    </div>
+</header>
+<div class="form-wrapper">
+    <form method="post" action="{% url 'add_video' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <h4>Добавить видео</h4>
+
+        <!-- Название -->
+        <div>
+            <label for="video_name" class="form-label">Название видео</label>
+            <input type="text" name="video_name" id="video_name" class="form-control" required>
+        </div>
+
+        <!-- Описание -->
+        <div>
+            <label for="video_des" class="form-label">Описание</label>
+            <textarea name="video_des" id="video_des" class="form-control" rows="5" required></textarea>
+        </div>
+
+        <!-- Видео файл -->
+        <div>
+            <label for="video_file" class="form-label">Видео файл</label>
+            <input type="file" name="video_file" id="video_file" class="form-control" accept="video/*" required>
+        </div>
+
+        <!-- Превью изображение -->
+        <div>
+            <label for="video_preview" class="form-label">Превью</label>
+            <input type="file" name="video_preview" id="video_preview" class="form-control" accept="image/*" required>
+        </div>
+
+        <!-- Категория -->
+        <div>
+            <label for="video_category" class="form-label">Категория</label>
+            <select name="video_category" id="video_category" class="form-control" required>
+                {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.category_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Кнопка -->
+        <button type="submit" class="btn btn-primary">Загрузить видео</button>
+    </form>
+</div>
+</body>
+</html>

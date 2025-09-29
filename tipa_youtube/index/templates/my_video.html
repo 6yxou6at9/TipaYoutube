@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <meta charset="UTF-8">
+    <title>Ваши видео</title>
+</head>
+<body>
+<header>
+    <div class="upper_block">
+        <div class="logo">
+            <a href="{% url 'home' %}"><img src="{% static 'img/logo.png' %}" alt="Логотип"></a>
+        </div>
+        <div class="search_bar">
+            <form class="search-bar" action="/search" method="post">
+            {% csrf_token %}
+                <input class="search-input" type="text" name="query" placeholder="Поиск...">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+            {% if user.is_authenticated %}
+            <div class="text-end">
+              <a href="/logout"><button type="button" class="btn btn-primary me-2">Выйти</button></a>
+              <a href="{% url 'add_video' %}"><button type="button" class="btn btn-primary">Добавить видео</button></a>
+            </div>
+            {% else %}
+            <div class="text-end">
+              <a href="/register"><button type="button" class="btn btn-warning me-2">Регистрация</button></a>
+              <a href="{% url 'login' %}"><button type="button" class="btn btn-primary">Войти</button></a>
+            </div>
+            {% endif %}
+    </div>
+</header>
+<div class="content">
+    <!-- Левая колонка -->
+    <div class="categories-block">
+        <h3>Категории</h3>
+        {% for category in categories %}
+            <div class="categories">
+                <a href="{% url 'category' category.id %}">{{ category }}</a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Правая колонка -->
+    <div class="videos-block">
+        <h1>Ваши видео:</h1>
+        <div class="videos-grid">
+            {% for video in videos %}
+                <div class="video">
+                    <a href="{% url 'video_page' video.id %}">
+                        <img src="{{ video.video_preview.url }}" alt="Превью">
+                    </a>
+                    <h5><a href="{% url 'video_page' video.id %}">{{ video.video_name }}</a></h5>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

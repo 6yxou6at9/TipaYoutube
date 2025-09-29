@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <meta charset="UTF-8">
+    <title>Регистрация</title>
+</head>
+<body>
+<header>
+    <div class="upper_block">
+        <div class="logo">
+            <a href="{% url 'home' %}"><img src="{% static 'img/logo.png' %}" alt="Логотип"></a>
+        </div>
+        <div class="search_bar">
+            <form class="search-bar" action="/search" method="post">
+            {% csrf_token %}
+                <input class="search-input" type="text" name="query" placeholder="Поиск...">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+            {% if user.is_authenticated %}
+            <div class="text-end">
+              <a href="/logout"><button type="button" class="btn btn-primary me-2">Выйти</button></a>
+              <a href="/my_video"><button type="button" class="btn btn-primary">Мои видео</button></a>
+            </div>
+            {% else %}
+            <div class="text-end">
+              <a href="/register"><button type="button" class="btn btn-warning me-2">Регистрация</button></a>
+              <a href="{% url 'login' %}"><button type="button" class="btn btn-primary">Войти</button></a>
+            </div>
+            {% endif %}
+    </div>
+</header>
+<div class="form-wrapper">
+    <form method="post">
+        {% csrf_token %}
+        <h4>Регистрация</h4>
+
+        <div>
+            <label for="username" class="form-label">Логин</label>
+            <input type="text" name="username" id="username" class="form-control" required>
+        </div>
+
+        <div>
+            <label for="email" class="form-label">Почта</label>
+            <input type="email" name="email" id="email" class="form-control" required>
+        </div>
+
+        <div>
+            <label for="password" class="form-label">Пароль</label>
+            <input type="password" name="password1" id="password" class="form-control" required>
+        </div>
+
+        <div>
+            <label for="password_conf" class="form-label">Повторите пароль</label>
+            <input type="password" name="password2" id="password_conf" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Зарегистрироваться</button>
+    </form>
+</div>
+</body>
+</html>
